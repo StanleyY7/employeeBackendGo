@@ -24,4 +24,10 @@ jobs:
           cache: false
       - name: Run Go tests
         working-directory: ${{ matrix.directory }}
-        run: go test ./...
+        run: |
+          output=$(go test ./...)
+          printf '%s\n' "$output"
+          if ! printf '%s\n' "$output" | grep -q '^ok[[:space:]]'; then
+            echo '::warning::No Go unit tests are currently configured.'
+            echo 'No Go unit tests are currently configured.' >> "$GITHUB_STEP_SUMMARY"
+          fi
